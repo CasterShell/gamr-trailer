@@ -76,6 +76,10 @@ section > .wrap > h2 + p { margin-top: 12px; color: var(--dim); }
 .btns span { font: 600 .92rem var(--body); padding: 8px 14px; border-radius: 8px; background: #2B2D38; color: #E3E5EA; }
 .btns span:first-child { background: var(--blurple); color: #fff; }
 
+.profile { margin-top: 56px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+.profile figure { margin: 0; }
+@media (max-width: 820px) { .profile { grid-template-columns: 1fr; } }
+
 /* link previews */
 .previews { margin-top: 32px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; }
 .previews figure { margin: 0; }
@@ -134,9 +138,21 @@ footer { margin-top: 96px; border-top: 1px solid var(--rule); padding: 28px 0 48
       <div class="cmd"><code><b>/gamr</b> profile</code><p>Show a GAMR profile card, yours or another member's.</p></div>
       <div class="cmd"><code><b>/gamr</b> review</code><p>Share your GAMR review of a game with the channel.</p></div>
       <div class="cmd"><code><b>/gamr</b> checkin</code><p>Log a check-in on GAMR with a status and a short note.</p></div>
-      <div class="cmd"><code><b>/gamr</b> overlap</code><p>See the games you and a friend both have on GAMR.</p></div>
+      <div class="cmd"><code><b>/gamr</b> overlap</code><p>See the games you and a friend both have on GAMR, once you have both linked Discord.</p></div>
     </div>
     <div class="btns" aria-label="The buttons under a game card"><span>+ Want</span><span>🎮 Playing</span><span>🏆 Completed</span><span>🛑 Dropped</span><span>⭐ Rate</span></div>
+
+    <div class="profile">
+      <figure id="gamr-profile">
+        <div class="shot"><a href="shots/gamr-profile.png"><img src="shots/gamr-profile.png" width="640" height="504" loading="lazy" alt="A Discord message from the GAMR app showing a profile card: library counts of 108 playing, 11 completed, 38 wanted and 2 dropped, three favorite games, and verified Discord and Steam accounts."></a></div>
+        <figcaption><span>/gamr profile, as it appears in Discord</span><a href="shots/gamr-profile.png">Open the full image</a><a href="#gamr-profile">Link to this screenshot</a></figcaption>
+      </figure>
+      <ul class="callouts">
+        <li><h3>A library at a glance</h3><p>How many games the player is playing, has completed, wants and has dropped.</p></li>
+        <li><h3>Favorites that link out</h3><p>Each favorite opens its game page on GAMR.</p></li>
+        <li><h3>Verified platforms</h3><p>Only accounts the player has proven they own are listed, such as Discord and Steam.</p></li>
+      </ul>
+    </div>
   </div>
 </section>
 
