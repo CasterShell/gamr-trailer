@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GAMR inside Discord</title>
+<meta name="description" content="GAMR's Discord app: look up a game with live Steam player counts, shelve and rate it without leaving the chat, and share links that preview as cards.">
+<link rel="canonical" href="https://castershell.github.io/gamr-trailer/discord/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="GAMR inside Discord">
+<meta property="og:description" content="Look up a game, see who is playing it on Steam right now, and shelve or rate it without leaving the chat.">
+<meta property="og:url" content="https://castershell.github.io/gamr-trailer/discord/">
+<meta property="og:image" content="https://castershell.github.io/gamr-trailer/discord/shots/gamr-game-marathon.png">
+<meta property="og:image:width" content="1114">
+<meta property="og:image:height" content="855">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #07080D;        /* same ground as the trailer page */
+  --panel: #12141C;
+  --rule: #262A38;
+  --text: #F2F3F7;
+  --dim: #A4A8B8;
+  --cyan: #26C6F9;      /* GAMR's wordmark colour on the card */
+  --blurple: #5865F2;   /* Discord's button colour, used only for Discord's own things */
+  --display: "Inter Tight", "Inter", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 var(--body); }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+h1, h2, h3 { font-family: var(--display); margin: 0; letter-spacing: -0.02em; }
+h1 { font-size: clamp(2.4rem, 6.5vw, 4.6rem); line-height: 1; font-weight: 800; }
+h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); line-height: 1.15; font-weight: 700; }
+h3 { font-size: 1.05rem; font-weight: 600; letter-spacing: -0.005em; }
+p { margin: 0; max-width: 60ch; }
+a { color: var(--cyan); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; border-radius: 4px; }
+img { display: block; max-width: 100%; height: auto; }
+
+nav { padding: 20px 0; font-size: .92rem; }
+nav .wrap { display: flex; gap: 20px; flex-wrap: wrap; }
+nav a { color: var(--dim); text-decoration: none; }
+nav a:hover { color: var(--text); }
+nav a[aria-current] { color: var(--text); font-weight: 600; }
+
+.hero { padding: 40px 0 0; }
+.hero p { margin-top: 20px; font-size: 1.15rem; color: var(--dim); }
+.slash { color: var(--cyan); }
+
+/* the screenshot with its callouts */
+.stage { margin-top: 48px; display: grid; grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+.stage figure { margin: 0; }
+.shot { border-radius: 12px; overflow: hidden; border: 1px solid var(--rule); background: #1B1C22; }
+.shot a { display: block; }
+figcaption { margin-top: 10px; font-size: .88rem; color: var(--dim); display: flex; flex-wrap: wrap; gap: 4px 16px; }
+figcaption a { white-space: nowrap; }
+.callouts { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
+.callouts li { padding-left: 16px; border-left: 2px solid var(--cyan); }
+.callouts p { font-size: .95rem; color: var(--dim); margin-top: 3px; }
+
+section { padding-top: 96px; }
+section > .wrap > h2 + p { margin-top: 12px; color: var(--dim); }
+
+/* commands */
+.cmds { margin-top: 32px; border-top: 1px solid var(--rule); }
+.cmd { display: grid; grid-template-columns: 240px 1fr; gap: 24px; padding: 18px 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+.cmd code { font: 600 1.05rem var(--display); color: var(--text); background: #1E2030; padding: 5px 10px; border-radius: 6px; justify-self: start; }
+.cmd code b { color: var(--cyan); font-weight: 600; }
+.cmd p { color: var(--dim); }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.btns span { font: 600 .92rem var(--body); padding: 8px 14px; border-radius: 8px; background: #2B2D38; color: #E3E5EA; }
+.btns span:first-child { background: var(--blurple); color: #fff; }
+
+/* link previews */
+.previews { margin-top: 32px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.previews figure { margin: 0; }
+
+/* how it's built */
+.built { margin-top: 32px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px 56px; }
+.built p { font-size: .97rem; color: var(--dim); margin-top: 4px; }
+
+footer { margin-top: 96px; border-top: 1px solid var(--rule); padding: 28px 0 48px; font-size: .92rem; color: var(--dim); }
+
+@media (max-width: 820px) {
+  .stage { grid-template-columns: 1fr; }
+  .cmd { grid-template-columns: 1fr; gap: 8px; }
+  .previews { grid-template-columns: 1fr; }
+  .built { grid-template-columns: 1fr; }
+  section { padding-top: 72px; }
+}
+</style>
+</head>
+<body>
+
+<nav aria-label="GAMR showcase">
+  <div class="wrap">
+    <a href="../">Trailer</a>
+    <a href="./" aria-current="page">Discord app</a>
+    <a href="https://www.gamrapp.com">gamrapp.com</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <h1>Type <span class="slash">/gamr game</span> in any chat.</h1>
+    <p>GAMR's Discord app answers with a card: who is playing the game on Steam right now, what GAMR's players think of it, and buttons to put it on your shelf without leaving the conversation.</p>
+
+    <div class="stage">
+      <figure id="gamr-game">
+        <div class="shot"><a href="shots/gamr-game-marathon.png"><img src="shots/gamr-game-marathon.png" width="1114" height="855" alt="A Discord message from the GAMR app. A card for the game Marathon shows 21,344 people playing now on Steam, down 3 percent, with a seven-day trend line, a GAMR rating of 5.0 from one review, and a critic score of 87. Below it are a quoted player review and buttons: Want, Playing, Completed, Dropped, Rate."></a></div>
+        <figcaption><span>/gamr game, as it appears in Discord</span><a href="shots/gamr-game-marathon.png">Open the full image</a><a href="#gamr-game">Link to this screenshot</a></figcaption>
+      </figure>
+      <ul class="callouts">
+        <li><h3>Live Steam numbers</h3><p>Players right now, the 24-hour peak, the chart rank and a seven-day trend line, drawn into the image when the command runs.</p></li>
+        <li><h3>GAMR's own rating beside the critics'</h3><p>What GAMR's players scored it, how many reviews that rests on, and an invitation to write the next one.</p></li>
+        <li><h3>A real review, quoted</h3><p>One player's words under the card, with a button to open the rest.</p></li>
+        <li><h3>Shelve it from the chat</h3><p>Want, Playing, Completed, Dropped and Rate write straight to your GAMR library. Rate opens a short form inside Discord.</p></li>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<section id="commands">
+  <div class="wrap">
+    <h2>Five commands, one app</h2>
+    <p>A person installs GAMR to their own Discord account, so the commands work in any server and in direct messages.</p>
+    <div class="cmds">
+      <div class="cmd"><code><b>/gamr</b> game</code><p>Look up a game: rating, time to beat and players on Steam. The game name autocompletes as you type.</p></div>
+      <div class="cmd"><code><b>/gamr</b> profile</code><p>Show a GAMR profile card, yours or another member's.</p></div>
+      <div class="cmd"><code><b>/gamr</b> review</code><p>Share your GAMR review of a game with the channel.</p></div>
+      <div class="cmd"><code><b>/gamr</b> checkin</code><p>Log a check-in on GAMR with a status and a short note.</p></div>
+      <div class="cmd"><code><b>/gamr</b> overlap</code><p>See the games you and a friend both have on GAMR.</p></div>
+    </div>
+    <div class="btns" aria-label="The buttons under a game card"><span>+ Want</span><span>🎮 Playing</span><span>🏆 Completed</span><span>🛑 Dropped</span><span>⭐ Rate</span></div>
+  </div>
+</section>
+
+<section id="link-previews">
+  <div class="wrap">
+    <h2>Paste a GAMR link and Discord shows a card</h2>
+    <p>Every game page has its own preview image, built on request from the same data: GAMR's rating or the critic score, time to beat, and how players have shelved it. These three were fetched from gamrapp.com on 2026-12-13.</p>
+    <div class="previews">
+      <figure id="preview-elden-ring">
+        <div class="shot"><a href="shots/link-preview-elden-ring.png"><img src="shots/link-preview-elden-ring.png" width="1200" height="630" loading="lazy" alt="Link preview card for Elden Ring: GAMR rating 4.5 out of 5 from 2 reviews, 60 hours to beat, 10 players on GAMR."></a></div>
+        <figcaption><span>Elden Ring</span><a href="#preview-elden-ring">Link to this screenshot</a></figcaption>
+      </figure>
+      <figure id="preview-stardew-valley">
+        <div class="shot"><a href="shots/link-preview-stardew-valley.png"><img src="shots/link-preview-stardew-valley.png" width="1200" height="630" loading="lazy" alt="Link preview card for Stardew Valley: critic score 91 out of 100, 50 hours to beat, 7 players on GAMR."></a></div>
+        <figcaption><span>Stardew Valley</span><a href="#preview-stardew-valley">Link to this screenshot</a></figcaption>
+      </figure>
+      <figure id="preview-hades">
+        <div class="shot"><a href="shots/link-preview-hades.png"><img src="shots/link-preview-hades.png" width="1200" height="630" loading="lazy" alt="Link preview card for Hades."></a></div>
+        <figcaption><span>Hades</span><a href="#preview-hades">Link to this screenshot</a></figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="built">
+  <div class="wrap">
+    <h2>How it's built</h2>
+    <div class="built">
+      <div><h3>No bot server</h3><p>One web route on the existing site answers every command and button press. There is nothing extra to host or keep awake.</p></div>
+      <div><h3>Sign in with Discord</h3><p>A Discord account can create a GAMR account or link to an existing one. Pressing a button on a card before you have linked takes you to a connect page that remembers the game and the action.</p></div>
+      <div><h3>Platform accounts come along</h3><p>The Steam, Xbox, PlayStation and Epic accounts a person has connected to Discord fill in their GAMR profile, marked as verified through Discord. Connections hidden on Discord stay hidden on GAMR.</p></div>
+      <div><h3>The access token is used once</h3><p>GAMR reads the connected accounts during sign-in and does not store Discord's token.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>GAMR is a game discovery app at <a href="https://www.gamrapp.com">gamrapp.com</a>. Built by <a href="https://github.com/CasterShell">Kenneth Oms</a> and the GAMR team. The app's code is private. <a href="../">Watch the trailer</a>.</p>
+  </div>
+</footer>
+
+</body>
+</html>
