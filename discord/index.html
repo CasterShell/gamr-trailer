@@ -77,7 +77,7 @@ section > .wrap > h2 + p { margin-top: 12px; color: var(--dim); }
 .btns span:first-child { background: var(--blurple); color: #fff; }
 
 /* link previews */
-.previews { margin-top: 32px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.previews { margin-top: 32px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; }
 .previews figure { margin: 0; }
 
 /* how it's built */
@@ -143,8 +143,12 @@ footer { margin-top: 96px; border-top: 1px solid var(--rule); padding: 28px 0 48
 <section id="link-previews">
   <div class="wrap">
     <h2>Paste a GAMR link and Discord shows a card</h2>
-    <p>Every game page has its own preview image, built on request from the same data: GAMR's rating or the critic score, time to beat, and how players have shelved it. These three were fetched from gamrapp.com on 2026-12-13.</p>
+    <p>Every game page has its own preview image, built on request from the same data: GAMR's rating or the critic score, time to beat, and how players have shelved it. The first is the same game as the card above. All four were fetched from gamrapp.com on 2026-12-13.</p>
     <div class="previews">
+      <figure id="preview-marathon">
+        <div class="shot"><a href="shots/link-preview-marathon.png"><img src="shots/link-preview-marathon.png" width="1200" height="630" loading="lazy" alt="Link preview card for Marathon, Bungie, 2026: GAMR rating 5.0 out of 5 from 1 review, critic score 87 out of 100."></a></div>
+        <figcaption><span>Marathon</span><a href="#preview-marathon">Link to this screenshot</a></figcaption>
+      </figure>
       <figure id="preview-elden-ring">
         <div class="shot"><a href="shots/link-preview-elden-ring.png"><img src="shots/link-preview-elden-ring.png" width="1200" height="630" loading="lazy" alt="Link preview card for Elden Ring: GAMR rating 4.5 out of 5 from 2 reviews, 60 hours to beat, 10 players on GAMR."></a></div>
         <figcaption><span>Elden Ring</span><a href="#preview-elden-ring">Link to this screenshot</a></figcaption>

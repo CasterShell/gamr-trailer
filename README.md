@@ -19,6 +19,7 @@ Each screenshot has its own link:
 | Screenshot | Link |
 |---|---|
 | `/gamr game` card in Discord | https://castershell.github.io/gamr-trailer/discord/#gamr-game |
+| Link preview, Marathon | https://castershell.github.io/gamr-trailer/discord/#preview-marathon |
 | Link preview, Elden Ring | https://castershell.github.io/gamr-trailer/discord/#preview-elden-ring |
 | Link preview, Stardew Valley | https://castershell.github.io/gamr-trailer/discord/#preview-stardew-valley |
 | Link preview, Hades | https://castershell.github.io/gamr-trailer/discord/#preview-hades |
