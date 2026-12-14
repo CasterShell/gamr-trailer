@@ -25,4 +25,10 @@ Each screenshot has its own link:
 | Link preview, Stardew Valley | https://castershell.github.io/gamr-trailer/discord/#preview-stardew-valley |
 | Link preview, Hades | https://castershell.github.io/gamr-trailer/discord/#preview-hades |
 
+## Shipping Dossier (Private Production Repos)
+
+**Explore it: https://castershell.github.io/gamr-trailer/shipped/**
+
+An interactive engineering log covering 23 PRs (+22.9k LOC across 181 files) shipped across Web, Discord, iOS, and Android in 6 days, plus the Remotion 4 trailer pipeline.
+
 Made by [Kenneth Oms](https://github.com/CasterShell). The app's code is in a private repo.

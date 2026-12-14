@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GAMR Shipping Dossier — Kenneth Oms</title>
+<meta name="description" content="6-day engineering shipping log across GAMR's private production repos (Web, Discord, iOS, Android) plus Remotion launch trailers: 23 PRs, +22.9k LOC, 181 files.">
+<link rel="canonical" href="https://castershell.github.io/gamr-trailer/shipped/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="GAMR Shipping Dossier — Kenneth Oms">
+<meta property="og:description" content="23 PRs (+22.9k LOC across 181 files) shipped in 6 days across Next.js, Discord Components V2, SwiftUI, Jetpack Compose, and Remotion 4.">
+<meta property="og:url" content="https://castershell.github.io/gamr-trailer/shipped/">
+<meta property="og:image" content="https://castershell.github.io/gamr-trailer/discord/shots/gamr-game-marathon.png">
+<meta property="og:image:width" content="1114">
+<meta property="og:image:height" content="855">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #07080D;
+  --surface: #0E1017;
+  --panel: #131620;
+  --panel-hover: #181C29;
+  --rule: #252A3A;
+  --rule-soft: #1C202E;
+  --text: #F2F3F7;
+  --dim: #9CA3B8;
+  --muted: #70778E;
+  --cyan: #26C6F9;
+  --cyan-soft: rgba(38, 198, 249, 0.12);
+  --blurple: #5865F2;
+  --emerald: #34D399;
+  --emerald-soft: rgba(52, 211, 153, 0.12);
+  --amber: #FBBF24;
+  --amber-soft: rgba(251, 191, 36, 0.12);
+  --rose: #FB7185;
+  --violet: #A78BFA;
+  --display: "Inter Tight", "Inter", system-ui, -apple-system, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F7F8FB;
+  --surface: #FFFFFF;
+  --panel: #FFFFFF;
+  --panel-hover: #F1F4F9;
+  --rule: #DCE1EC;
+  --rule-soft: #EAEEF6;
+  --text: #0F172A;
+  --dim: #475569;
+  --muted: #64748B;
+  --cyan: #0284C7;
+  --cyan-soft: rgba(2, 132, 199, 0.10);
+  --blurple: #4F46E5;
+  --emerald: #059669;
+  --emerald-soft: rgba(5, 150, 105, 0.10);
+  --amber: #D97706;
+  --amber-soft: rgba(217, 119, 6, 0.10);
+  --rose: #E11D48;
+  --violet: #7C3AED;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font: 15px/1.6 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--cyan); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; border-radius: 6px; }
+img { display: block; max-width: 100%; height: auto; }
+button, input, select { font: inherit; color: inherit; }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+/* TOP NAV */
+.topnav {
+  border-bottom: 1px solid var(--rule-soft);
+  background: var(--bg);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  backdrop-filter: blur(10px);
+}
+.topnav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 0;
+  flex-wrap: wrap;
+}
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  font-size: 0.9rem;
+}
+.nav-links a { color: var(--dim); }
+.nav-links a:hover { color: var(--text); text-decoration: none; }
+.nav-links a[aria-current="page"] { color: var(--text); font-weight: 600; }
+.theme-btn {
+  border: 1px solid var(--rule);
+  background: var(--panel);
+  color: var(--dim);
+  font-size: 0.8rem;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.theme-btn:hover { border-color: var(--cyan); color: var(--text); }
+
+/* HERO */
+.hero {
+  padding: 36px 0 24px;
+}
+.hero-card {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+  padding: 28px;
+}
+.hero-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.eyebrow-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  color: var(--dim);
+  background: var(--surface);
+}
+.badge-accent {
+  background: var(--cyan-soft);
+  border-color: var(--cyan);
+  color: var(--cyan);
+  font-weight: 600;
+}
+h1, h2, h3 { font-family: var(--display); margin: 0; letter-spacing: -0.02em; }
+h1 { font-size: clamp(1.75rem, 3.6vw, 2.5rem); line-height: 1.1; font-weight: 800; }
+.hero-sub {
+  margin: 12px 0 0;
+  color: var(--dim);
+  max-width: 66ch;
+  font-size: 0.96rem;
+}
+.hero-sub code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--rule-soft);
+  padding: 1px 6px;
+  border-radius: 5px;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 14px;
+  border-radius: 9px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.15s ease, opacity 0.15s ease;
+}
+.btn:hover { border-color: var(--cyan); text-decoration: none; }
+.btn-primary {
+  background: var(--cyan);
+  border-color: var(--cyan);
+  color: #041017;
+}
+html[data-theme="light"] .btn-primary { color: #FFFFFF; }
+.btn-primary:hover { opacity: 0.92; }
+
+/* KPI STRIP */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule-soft);
+}
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--rule-soft);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.kpi-label { font-size: 0.75rem; color: var(--dim); }
+.kpi-val {
+  font-family: var(--mono);
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin-top: 2px;
+  color: var(--text);
+}
+.kpi-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; font-family: var(--mono); }
+.kpi-sub.good { color: var(--emerald); }
+
+/* PRIVATE CONTEXT BANNER */
+.context-note {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--rule-soft);
+  font-size: 0.84rem;
+  color: var(--dim);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.context-note strong { color: var(--text); }
+
+/* TABS */
+.tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 8px 0 18px;
+}
+.tab-btn {
+  padding: 9px 15px;
+  border-radius: 9px;
+  border: 1px solid var(--rule);
+  background: var(--panel);
+  color: var(--dim);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+.tab-btn:hover { border-color: var(--cyan); color: var(--text); }
+.tab-btn[aria-selected="true"] {
+  background: var(--cyan);
+  border-color: var(--cyan);
+  color: #041017;
+}
+html[data-theme="light"] .tab-btn[aria-selected="true"] { color: #FFFFFF; }
+.panel-hidden { display: none !important; }
+
+/* WORKSTREAMS MASTER-DETAIL */
+.pillars-grid {
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.pillar-nav { display: flex; flex-direction: column; gap: 10px; }
+.pillar-btn {
+  width: 100%;
+  text-align: left;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.pillar-btn:hover { border-color: var(--cyan); background: var(--panel-hover); }
+.pillar-btn[aria-current="true"] {
+  border-color: var(--cyan);
+  box-shadow: 0 0 0 1px var(--cyan);
+}
+.pillar-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.75rem;
+  font-family: var(--mono);
+  color: var(--dim);
+}
+.dot { width: 9px; height: 9px; border-radius: 999px; display: inline-block; flex-shrink: 0; }
+.pillar-title { font-weight: 700; font-size: 0.94rem; margin-top: 5px; color: var(--text); }
+.pillar-loc { font-size: 0.76rem; font-family: var(--mono); color: var(--muted); margin-top: 3px; }
+
+.detail-card {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.detail-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--rule-soft);
+}
+.detail-head h2 { font-size: 1.35rem; margin-top: 6px; }
+.detail-head p { margin: 6px 0 0; color: var(--dim); font-size: 0.92rem; }
+.section-label {
+  font-size: 0.73rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+.highlights {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.highlights li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.9rem;
+  color: var(--text);
+}
+.highlights li::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--cyan);
+  margin-top: 9px;
+  flex-shrink: 0;
+}
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip {
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  padding: 4px 10px;
+  border-radius: 7px;
+  background: var(--surface);
+  border: 1px solid var(--rule-soft);
+  color: var(--text);
+}
+.shot-preview {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+}
+.shot-caption {
+  padding: 10px 14px;
+  font-size: 0.8rem;
+  color: var(--dim);
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--rule-soft);
+}
+.mini-pr-list { display: grid; gap: 8px; }
+.mini-pr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--rule-soft);
+  font-size: 0.82rem;
+}
+.mini-pr-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+
+/* PR LEDGER */
+.filter-bar {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.search-input {
+  flex: 1 1 260px;
+  min-width: 200px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  font-size: 0.85rem;
+}
+.search-input:focus { outline: none; border-color: var(--cyan); }
+.select-group { display: flex; flex-wrap: wrap; gap: 8px; }
+.select-ctrl {
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.ledger-summary {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--dim);
+}
+.pr-list { display: grid; gap: 10px; }
+.pr-card {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.pr-toggle {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  cursor: pointer;
+}
+.pr-toggle:hover { background: var(--panel-hover); }
+.pr-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.76rem;
+  margin-bottom: 4px;
+}
+.pr-id { font-family: var(--mono); font-weight: 700; color: var(--text); }
+.state-pill {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+.state-merged { background: var(--emerald-soft); color: var(--emerald); }
+.state-open { background: var(--amber-soft); color: var(--amber); }
+.stream-pill {
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--rule-soft);
+  color: var(--dim);
+}
+.pr-title { font-weight: 600; font-size: 0.92rem; color: var(--text); }
+.pr-diff {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  flex-shrink: 0;
+}
+.diff-add { color: var(--emerald); }
+.diff-del { color: var(--rose); }
+.diff-files { color: var(--muted); }
+.pr-body {
+  padding: 12px 16px 15px;
+  border-top: 1px solid var(--rule-soft);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.pr-body p { margin: 0; font-size: 0.87rem; color: var(--dim); max-width: 78ch; }
+.private-tag {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  padding: 4px 10px;
+  border-radius: 7px;
+  border: 1px solid var(--rule);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* CADENCE */
+.chart-card {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+  padding: 20px 22px;
+  margin-bottom: 18px;
+}
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.chart-head h2 { font-size: 1.1rem; }
+.chart-head p { margin: 3px 0 0; font-size: 0.83rem; color: var(--dim); }
+.seg-btns { display: flex; gap: 6px; }
+.seg-btn {
+  padding: 6px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--dim);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.seg-btn[aria-pressed="true"] {
+  background: var(--cyan);
+  border-color: var(--cyan);
+  color: #041017;
+}
+html[data-theme="light"] .seg-btn[aria-pressed="true"] { color: #FFFFFF; }
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 0.78rem;
+  color: var(--dim);
+  margin-bottom: 8px;
+}
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend-box { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.svg-wrap { width: 100%; overflow-x: auto; }
+.days-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.day-card {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 16px 18px;
+}
+.day-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.day-card ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  font-size: 0.86rem;
+  color: var(--dim);
+}
+.day-card li { color: var(--text); }
+
+/* CRAFT GRID */
+.craft-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.craft-card {
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 20px;
+}
+.craft-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+.craft-card h3 { font-size: 1rem; }
+.craft-card p { margin: 0; font-size: 0.88rem; color: var(--dim); }
+
+.proof-strip {
+  margin-top: 18px;
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 12px;
+  padding: 20px;
+}
+.proof-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.proof-link {
+  display: block;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--rule-soft);
+  transition: border-color 0.15s ease;
+}
+.proof-link:hover { border-color: var(--cyan); text-decoration: none; }
+.proof-link-title { font-weight: 600; font-size: 0.86rem; color: var(--text); }
+.proof-link-sub { font-size: 0.77rem; color: var(--dim); margin-top: 3px; }
+
+footer {
+  margin-top: 48px;
+  padding: 22px 0 40px;
+  border-top: 1px solid var(--rule-soft);
+  font-size: 0.84rem;
+  color: var(--dim);
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 960px) {
+  .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pillars-grid { grid-template-columns: 1fr; }
+  .proof-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .days-grid, .craft-grid, .proof-grid { grid-template-columns: 1fr; }
+  .hero-card { padding: 20px; }
+  .pr-toggle { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<nav class="topnav" aria-label="GAMR showcase navigation">
+  <div class="wrap topnav-inner">
+    <div class="nav-links">
+      <a href="../">Trailer</a>
+      <a href="../discord/">Discord app</a>
+      <a href="./" aria-current="page">Shipping dossier</a>
+      <a href="https://castershell.github.io/gamr-indexation-handoff/">SEO handoff</a>
+      <a href="https://www.gamrapp.com">gamrapp.com</a>
+      <a href="https://github.com/CasterShell">GitHub</a>
+    </div>
+    <button id="theme-toggle" class="theme-btn" type="button" aria-label="Toggle color theme">Light mode</button>
+  </div>
+</nav>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-card">
+      <div class="hero-top">
+        <div>
+          <div class="eyebrow-row">
+            <span class="badge badge-accent">Dec 8 – Dec 14, 2026 · 6-Day Sprint</span>
+            <span class="badge">Private Production Repos</span>
+            <span class="badge">Web · Discord · iOS · Android</span>
+          </div>
+          <h1>GAMR Shipping Dossier</h1>
+          <p class="hero-sub">
+            A transparent engineering log of what Kenneth Oms (<a href="https://github.com/CasterShell">@CasterShell</a>) shipped across
+            <code>Gamr-Next</code> (Next.js / Drizzle / Postgres), <code>GAMR-iOS</code> (SwiftUI),
+            <code>GAMR-Android</code> (Jetpack Compose), and <code>gamr-videos</code> (Remotion 4).
+          </p>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="../discord/">See Discord Cards ↗</a>
+          <a class="btn" href="../">Watch 24s Trailer ↗</a>
+          <a class="btn" href="https://github.com/CasterShell">GitHub Profile ↗</a>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Pull Requests</div>
+          <div class="kpi-val">23</div>
+          <div class="kpi-sub good">16 merged · 7 open</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Lines Shipped</div>
+          <div class="kpi-val">+22.9k</div>
+          <div class="kpi-sub">+22,887 / -1,332</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Files Touched</div>
+          <div class="kpi-val">181</div>
+          <div class="kpi-sub">3 production repos</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Platforms</div>
+          <div class="kpi-val">4</div>
+          <div class="kpi-sub">Web · Discord · iOS · Android</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Interactive Mocks</div>
+          <div class="kpi-val">2</div>
+          <div class="kpi-sub">2,045 LOC offline HTML</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Trailers Rendered</div>
+          <div class="kpi-val">3 MP4s</div>
+          <div class="kpi-sub">120 BPM beat-locked</div>
+        </div>
+      </div>
+
+      <div class="context-note">
+        <span><strong>Why this page exists:</strong> GAMR's production repositories are private. This dossier documents the exact pull requests, architecture decisions, and live visual artifacts from a single 6-day shipping sprint.</span>
+        <a href="https://www.gamrapp.com">Try GAMR live at gamrapp.com ↗</a>
+      </div>
+    </div>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Dossier views">
+    <button class="tab-btn" role="tab" aria-selected="true" data-tab="pillars">1. 5 Shipped Workstreams</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="prs">2. Complete 23-PR Ledger</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="timeline">3. Daily Velocity & Timeline</button>
+    <button class="tab-btn" role="tab" aria-selected="false" data-tab="craft">4. Engineering Craft & Proof</button>
+  </div>
+
+  <!-- TAB 1: WORKSTREAMS -->
+  <section id="tab-pillars" class="tab-panel">
+    <div class="pillars-grid">
+      <div id="pillar-nav" class="pillar-nav"></div>
+      <div id="pillar-detail" class="detail-card"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: 23-PR LEDGER -->
+  <section id="tab-prs" class="tab-panel panel-hidden">
+    <div class="filter-bar">
+      <div class="filter-row">
+        <input id="pr-search" class="search-input" type="search" placeholder="Search PR titles, features, or PR #..." aria-label="Search pull requests">
+        <div class="select-group">
+          <select id="pr-repo" class="select-ctrl" aria-label="Filter by repository">
+            <option value="ALL">All Repos (23)</option>
+            <option value="Gamr-Next">Gamr-Next (18)</option>
+            <option value="GAMR-iOS">GAMR-iOS (4)</option>
+            <option value="GAMR-Android">GAMR-Android (1)</option>
+          </select>
+          <select id="pr-state" class="select-ctrl" aria-label="Filter by state">
+            <option value="ALL">All States</option>
+            <option value="MERGED">Merged (16)</option>
+            <option value="OPEN">Open / In Review (7)</option>
+          </select>
+          <select id="pr-stream" class="select-ctrl" aria-label="Filter by workstream">
+            <option value="ALL">All Workstreams</option>
+            <option value="Discord">Discord App & Cards</option>
+            <option value="Xbox">Xbox Auth & Import</option>
+            <option value="Lists">Cross-Platform Lists</option>
+            <option value="iOS Discovery">iOS Social & Mocks</option>
+            <option value="CI & Ops">CI & Agent Ops</option>
+          </select>
+          <select id="pr-sort" class="select-ctrl" aria-label="Sort pull requests">
+            <option value="date-desc">Newest First</option>
+            <option value="date-asc">Oldest First</option>
+            <option value="loc-desc">Largest Diff</option>
+          </select>
+        </div>
+      </div>
+      <div id="pr-summary" class="ledger-summary"></div>
+    </div>
+    <div id="pr-list" class="pr-list"></div>
+  </section>
+
+  <!-- TAB 3: TIMELINE & VELOCITY -->
+  <section id="tab-timeline" class="tab-panel panel-hidden">
+    <div class="chart-card">
+      <div class="chart-head">
+        <div>
+          <h2>Daily Shipping Cadence (Dec 8 – Dec 14, 2026)</h2>
+          <p>Toggle between Lines Added and PR Count. Click any day bar to filter the milestone cards below.</p>
+        </div>
+        <div class="seg-btns">
+          <button class="seg-btn" type="button" aria-pressed="true" data-metric="loc">Lines Added</button>
+          <button class="seg-btn" type="button" aria-pressed="false" data-metric="prs">PR Count</button>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i class="legend-box" style="background:var(--cyan)"></i>Gamr-Next (Web / Discord / Xbox)</span>
+        <span><i class="legend-box" style="background:var(--violet)"></i>GAMR-iOS (SwiftUI + HTML Mocks)</span>
+        <span><i class="legend-box" style="background:var(--emerald)"></i>GAMR-Android (Jetpack Compose)</span>
+      </div>
+      <div id="cadence-chart" class="svg-wrap"></div>
+    </div>
+    <div id="timeline-days" class="days-grid"></div>
+  </section>
+
+  <!-- TAB 4: ENGINEERING CRAFT & LIVE PROOF -->
+  <section id="tab-craft" class="tab-panel panel-hidden">
+    <div id="craft-grid" class="craft-grid"></div>
+    <div class="proof-strip">
+      <h3 class="section-label">Public Live Artifacts & Open-Source Code</h3>
+      <div class="proof-grid">
+        <a class="proof-link" href="../discord/">
+          <div class="proof-link-title">Discord /gamr Cards ↗</div>
+          <div class="proof-link-sub">Live Steam sparklines, /gamr profile, and dynamic 1200×630 OG previews.</div>
+        </a>
+        <a class="proof-link" href="../">
+          <div class="proof-link-title">24s Remotion Launch Trailer ↗</div>
+          <div class="proof-link-sub">Code-rendered React/Remotion 4 video with beat-locked 120 BPM audio.</div>
+        </a>
+        <a class="proof-link" href="https://castershell.github.io/gamr-indexation-handoff/">
+          <div class="proof-link-title">13-Task SEO Indexation Handoff ↗</div>
+          <div class="proof-link-sub">Research synthesis and verifiable engineering tasks from live GSC data.</div>
+        </a>
+        <a class="proof-link" href="https://github.com/CasterShell">
+          <div class="proof-link-title">Open-Source AI Tooling ↗</div>
+          <div class="proof-link-sub">OAuth 2.1 MCP server, blind VLM evals, agent guardrails, and PR governance CI.</div>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>Built by <a href="https://github.com/CasterShell">Kenneth Oms</a> · GAMR (<a href="https://www.gamrapp.com">gamrapp.com</a>)</span>
+  <span>All metrics extracted directly from git history &amp; PR logs (Dec 8–14, 2026)</span>
+</footer>
+
+<script>
+const PRS = [
+  { date:'2026-12-08', repo:'Gamr-Next', num:220, state:'MERGED', add:1558, del:0, files:3, stream:'Xbox',
+    title:'docs(xbox): record what Xbox sign-in and game history can give Gamr',
+    summary:'Deep research memo + executable API spike evaluating Microsoft’s Dec 2 Xbox CLI and Xbox Live APIs before writing a single line of app code.' },
+  { date:'2026-12-09', repo:'Gamr-Next', num:221, state:'MERGED', add:793, del:0, files:2, stream:'Discord',
+    title:'docs(discord): ADR 0002 for Discord sign-in, /gamr app & platform accounts + verification spike',
+    summary:'Formal Architecture Decision Record (Accepted for Phase 1) covering normalized user_platform_accounts, Discord OAuth scopes, feature flags, rollback plan, and live spike script.' },
+  { date:'2026-12-09', repo:'Gamr-Next', num:222, state:'MERGED', add:3903, del:21, files:28, stream:'Discord',
+    title:'feat(discord): add user_platform_accounts, Discord OAuth + connections & serverless /gamr app',
+    summary:'Full Phase 1 backend: Drizzle migration 0035_user_platform_accounts.sql, Discord OAuth + account connections, Ed25519 signature verification, and serverless User-Installable /gamr slash command endpoint.' },
+  { date:'2026-12-09', repo:'Gamr-Next', num:223, state:'MERGED', add:3508, del:258, files:20, stream:'Discord',
+    title:'feat(ui): cohesive Discord/multi-platform auth & profile card + dynamic Discord OG embeds',
+    summary:'Unified <ProviderButtons /> with #5865F2 Continue with Discord, connected platform cards with Show/Hide/Unlink controls, and dynamic 1200×630 Discord-first OG embed cards.' },
+  { date:'2026-12-09', repo:'Gamr-Next', num:224, state:'MERGED', add:68, del:0, files:1, stream:'CI & Ops',
+    title:'chore(skills): write down how merging and deploying works here, so agents plan it the same way',
+    summary:'Codified production DB-migration-before-merge and deploy sequencing as a reusable agent skill so every future PR avoids breaking schema rollouts.' },
+  { date:'2026-12-09', repo:'Gamr-Next', num:225, state:'MERGED', add:8, del:8, files:1, stream:'Discord',
+    title:"docs(discord): make ADR 0002's flags and rollback steps match the merged code",
+    summary:'Kept ADR 0002 feature-flag and rollback instructions strictly synchronized with lib/discord-flags.ts on main.' },
+  { date:'2026-12-10', repo:'Gamr-Next', num:228, state:'MERGED', add:3, del:1, files:1, stream:'Discord',
+    title:'docs(discord): record that a real Discord name may replace a typed one at sign-in',
+    summary:'Documented the verified-identity override rule in ADR 0002 so privacy reviewers and code match 1:1.' },
+  { date:'2026-12-10', repo:'Gamr-Next', num:230, state:'MERGED', add:1187, del:2, files:8, stream:'Xbox',
+    title:'docs(xbox): record the decision to build Xbox sign-up, link and import',
+    summary:'Formal ADR 0003 + executable auth/history spikes + granular section-by-section task plan spanning Web, iOS, and Android.' },
+  { date:'2026-12-10', repo:'Gamr-Next', num:232, state:'MERGED', add:824, del:0, files:3, stream:'Xbox',
+    title:'feat(xbox): read an Xbox play history and play time for the import',
+    summary:'Core Xbox Live play-history fetcher, title cleaning, playtime extraction, and cross-edition playtime summation with comprehensive unit tests.' },
+  { date:'2026-12-12', repo:'Gamr-Next', num:235, state:'MERGED', add:97, del:12, files:3, stream:'Xbox',
+    title:'fix(xbox): read every page of the fallback play history',
+    summary:'Added continuationToken pagination (up to 10 pages, loop-safe) on fallback Xbox title history so large libraries never truncate silently.' },
+  { date:'2026-12-12', repo:'Gamr-Next', num:236, state:'MERGED', add:22, del:17, files:4, stream:'Xbox',
+    title:'docs(xbox): make the hand-off and records match the email ruling',
+    summary:'Updated handoff specs and ADRs after verifying Xbox account endpoints return verified user email.' },
+  { date:'2026-12-12', repo:'Gamr-Next', num:237, state:'MERGED', add:1323, del:44, files:22, stream:'Xbox',
+    title:'feat(xbox): add the flags, sign-in exchange, schema and placeholder rule for Xbox',
+    summary:'Shared server foundation: feature flags, Xbox OAuth sign-in token exchange, additive Drizzle migration 0038_xbox_playtime_minutes.sql, and placeholder handling.' },
+  { date:'2026-12-12', repo:'Gamr-Next', num:238, state:'MERGED', add:52, del:12, files:2, stream:'CI & Ops',
+    title:'fix(ci): stop Vercel skipping the build for a PR whose last commit is docs-only',
+    summary:'Fixed a subtle Vercel ignore-build-step bug where ticking a checkbox in docs on the final commit caused Vercel to skip building the entire PR’s code changes.' },
+  { date:'2026-12-12', repo:'Gamr-Next', num:239, state:'MERGED', add:2848, del:114, files:11, stream:'Discord',
+    title:'feat(discord): Visual Hero /gamr game card with live Steam charts & Components V2 engagement deck',
+    summary:'Upgraded /gamr game from plain text embeds to on-demand Satori 1200×630 PNG hero cards with live Steam concurrent players + 7-day SVG sparkline inside Discord Components V2.' },
+  { date:'2026-12-12', repo:'Gamr-Next', num:240, state:'MERGED', add:709, del:422, files:16, stream:'Discord',
+    title:'feat(discord): Swiss × Editorial card redesign & 1-row shelf/rate bar',
+    summary:'Redesigned the /gamr PNG card with full-bleed cover art, Swiss editorial inset hairlines, cover-tinted surfaces, zero-fetch bundled Inter + Latin-Ext fonts, and a sleek 1-row shelf/rate bar.' },
+  { date:'2026-12-12', repo:'Gamr-Next', num:241, state:'MERGED', add:1034, del:220, files:17, stream:'Discord',
+    title:'feat(discord): dedicated /connect/discord onboarding flow with intent resume & auth fixes',
+    summary:'Built /connect/discord so unlinked Discord users who click "Want" or "Rate" resume their exact action post-OAuth, with DB-truth linked checks, bfcache reset, and switch-account support.' },
+  { date:'2026-12-13', repo:'Gamr-Next', num:244, state:'OPEN', add:193, del:2, files:5, stream:'Lists',
+    title:"feat(lists): API to save the order of a list's games",
+    summary:'Added owner-only PUT /api/lists/[slug]/items/order accepting full gameSlugs ordering with 409 conflict validation—serving Web, iOS, and Android from one contract.' },
+  { date:'2026-12-13', repo:'Gamr-Next', num:245, state:'OPEN', add:428, del:76, files:5, stream:'Lists',
+    title:'feat(lists): drag games to reorder your list on web',
+    summary:'Full web drag-to-reorder: long-press on touch (preserving taps & scroll), 8px mouse drag threshold, full keyboard accessibility (Space/Arrows/Enter), and auto-save.' },
+  { date:'2026-12-13', repo:'GAMR-iOS', num:81, state:'OPEN', add:153, del:1, files:1, stream:'Lists',
+    title:'feat(lists): press and hold a game to reorder your list',
+    summary:'SwiftUI onDrag/onDrop DropDelegate in ListDetailView with zero edit-mode friction, debounced PUT save, flush-on-disappear protection, and server rollback on failure.' },
+  { date:'2026-12-13', repo:'GAMR-Android', num:41, state:'OPEN', add:245, del:28, files:8, stream:'Lists',
+    title:'feat(lists): press and hold a game to reorder your list',
+    summary:'Jetpack Compose LazyColumn long-press drag reordering (sh.calvin.reorderable 3.1.0) with edge auto-scroll, item animations, and automatic server rollback on error.' },
+  { date:'2026-12-14', repo:'GAMR-iOS', num:82, state:'OPEN', add:109, del:8, files:4, stream:'iOS Discovery',
+    title:'fix(lists): sort Community and Profile lists newest-first',
+    summary:'Fixed stale community lists pinning above new user lists by parsing createdAt timestamps via RelativeDate and sorting newest-first with deterministic unit tests.' },
+  { date:'2026-12-14', repo:'GAMR-iOS', num:83, state:'OPEN', add:2147, del:24, files:6, stream:'iOS Discovery',
+    title:'feat(community): curated Users tab discovery, inline Follow, and interactive mock',
+    summary:'Built curated Users discovery sections with human taste-match reasons ("Shared 4 favorites"), optimistic inline Follow actions, 187-line XCTest suite, and a 1,092-line interactive offline HTML mock.' },
+  { date:'2026-12-14', repo:'GAMR-iOS', num:84, state:'OPEN', add:1675, del:62, files:10, stream:'iOS Discovery',
+    title:'feat(home): 1-card check-in + Gamers Like You snapshot routing to Community Users',
+    summary:'Iterated Home UX via a 953-line interactive HTML mock (comparing layout options live), then shipped Option 1: 1-card Now Playing Check-In + "Gamers Like You" horizontal strip deep-linking into Community Users.' }
+];
+
+const PILLARS = [
+  {
+    id: 'discord',
+    name: 'Discord /gamr App & Visual Card Engine',
+    tag: '9 Merged PRs · Gamr-Next',
+    loc: '+13,865 / -1,044',
+    color: 'var(--cyan)',
+    tagline: 'Turned Discord servers into an interactive acquisition & engagement loop with zero standalone bot infrastructure.',
+    shot: {
+      src: '../discord/shots/gamr-game-marathon.png',
+      alt: 'Live /gamr game Discord card for Marathon showing 21,344 Steam players, 7-day sparkline, GAMR rating, and one-tap shelf buttons.',
+      caption: 'Live /gamr game card rendered on-demand via Satori + Discord Components V2',
+      href: '../discord/'
+    },
+    highlights: [
+      'Authored ADR 0002 & executable verification spike before implementation so schema, feature flags, and rollback paths were locked upfront (#221, #225, #228).',
+      'Normalized multi-platform identity with user_platform_accounts (Drizzle migration 0035), Discord OAuth + account connections, and serverless /gamr slash commands (#222).',
+      'Built unified <ProviderButtons /> auth UI, connected platform privacy controls (Show/Hide/Unlink), and 1200×630 dynamic Discord OG embeds (#223).',
+      'Engineered on-demand Satori PNG hero cards with live Steam concurrent player counts + 7-day SVG sparklines inside Discord Components V2 (#239).',
+      'Redesigned cards with Swiss × Editorial cover-tint typography, zero-fetch bundled Inter + Latin-Ext fonts, and a 1-row shelf/rate bar (#240).',
+      'Eliminated cold-start dropoff with /connect/discord: unlinked users who tap "Want" or "Rate" inside Discord finish OAuth and auto-apply their original intent (#241).'
+    ],
+    stack: ['Next.js App Router', 'Discord Components V2', 'Satori Edge PNG', 'Drizzle / Postgres', 'Steam Charts API', 'OAuth 2.0']
+  },
+  {
+    id: 'xbox',
+    name: 'Xbox Auth, Schema & Play History Import',
+    tag: '6 Merged PRs · Gamr-Next',
+    loc: '+5,011 / -75',
+    color: 'var(--emerald)',
+    tagline: 'Took Xbox integration from zero-context research spike to production-merged play-history ingestion & server foundation in 4 days.',
+    highlights: [
+      'Evaluated Microsoft’s newly announced Xbox CLI and Live APIs via runnable spike scripts before committing engineering time (#220).',
+      'Authored ADR 0003 + cross-platform implementation plan mapping exact target files across Web, iOS, and Android (#230, #236).',
+      'Built Xbox play history & playtime extraction engine with cross-edition playtime merging (#232) and loop-safe continuationToken multi-page fallback paging (#235).',
+      'Landed shared server foundation: feature flags, Xbox OAuth sign-in token exchange, additive Drizzle migration 0038_xbox_playtime_minutes.sql, and placeholder handling (#237).'
+    ],
+    stack: ['TypeScript', 'Xbox Live APIs', 'OAuth Exchange', 'Drizzle Migration', 'Unit Tests', 'ADR 0003']
+  },
+  {
+    id: 'lists',
+    name: 'Cross-Platform Drag-to-Reorder Lists',
+    tag: '4 Open PRs · Web + iOS + Android',
+    loc: '+1,019 / -107',
+    color: 'var(--amber)',
+    tagline: 'One shared REST contract powering native gesture-first list reordering across all three client platforms.',
+    highlights: [
+      'Designed owner-only PUT /api/lists/[slug]/items/order with full-slug validation and 409 stale-state guards (Gamr-Next #244).',
+      'Built accessible Web drag-to-reorder supporting touch long-press (without breaking scroll or tap), 8px mouse threshold, and full keyboard reordering (Gamr-Next #245).',
+      'Implemented native SwiftUI onDrag/onDrop DropDelegate with debounced auto-save, flush-on-disappear protection, and server rollback on error (GAMR-iOS #81).',
+      'Implemented native Jetpack Compose LazyColumn long-press reordering with sh.calvin.reorderable 3.1.0, edge auto-scroll, and rollback recovery (GAMR-Android #41).'
+    ],
+    stack: ['REST API (409 guard)', 'Pointer & Keyboard DnD', 'SwiftUI DropDelegate', 'Jetpack Compose']
+  },
+  {
+    id: 'ios-social',
+    name: 'iOS Social Discovery, Home Funnel & Interactive Mocks',
+    tag: '3 Open PRs · GAMR-iOS',
+    loc: '+3,931 / -94',
+    color: 'var(--violet)',
+    tagline: 'Prototyped UX decisions in self-contained interactive HTML mocks, iterated live, then shipped clean SwiftUI + XCTest suites.',
+    highlights: [
+      'Fixed stale Community & Profile lists pinning above new user lists via ISO createdAt parsing + deterministic ListSortingTests (#82).',
+      'Built Curated Users Tab Discovery with human taste-match signals ("Shared 4 favorites"), optimistic inline Follow (SocialActions), 187-line XCTest suite, and a 1,092-line interactive offline HTML mock (#83).',
+      'Audited HomeView hierarchy, compared layout trade-offs in a 953-line interactive HTML mock, and shipped Option 1 ("Clean + Gamers After Swipe"): 1-card Now Playing Check-In + "Gamers Like You" horizontal strip deep-linking to Community Users (#84).'
+    ],
+    stack: ['SwiftUI', 'XCTest', 'Optimistic UI', 'Offline HTML Prototyping', 'Tab Deep-Linking']
+  },
+  {
+    id: 'remotion',
+    name: 'Programmatic Remotion 4 Trailer & Audio Swarm',
+    tag: '3 Rendered MP4s · Live Showcase',
+    loc: '720 frames @ 30fps',
+    color: 'var(--rose)',
+    tagline: 'Engineered a code-driven launch video pipeline and published public portfolio artifacts for external reviewers.',
+    shot: {
+      src: '../poster.jpg',
+      alt: 'Poster frame from the 24-second GAMR launch trailer rendered in Remotion 4.',
+      caption: 'GAMR 24-second vertical trailer rendered programmatically in Remotion 4 + Tailwind v4',
+      href: '../'
+    },
+    highlights: [
+      'Built 3 React/Remotion 4 + Tailwind v4 + Zod compositions (1920×1080 Wide, 1080×1920 Vertical Social, 886×1920 App Store Preview) featuring animated swipe-deck physics and real mobile captures.',
+      'Orchestrated a multi-agent audio overhaul: time-stretched a crisp minimalist groove from 124 → 120 BPM (15 frames/beat) so every scene cut (frames 90, 270, 375, 435, 480, 585) lands dead-on the beat.',
+      'Synthesized a custom unpitched low-end impact (38–170 Hz) + damped Taptic thud + filtered air exhale for the outro lockup with 0 clipped samples under -1 dBFS.',
+      'Published public GitHub Pages showcases for both the trailer/Discord app and the 13-task SEO indexation engineering handoff.'
+    ],
+    stack: ['Remotion 4', 'React 19', 'Tailwind v4', 'FFmpeg / DSP Audio', 'Multi-Agent Swarm', 'GitHub Pages']
+  }
+];
+
+const DAILY = [
+  { date:'Dec 8', iso:'2026-12-08', theme:'Xbox Feasibility & Spike',
+    notes:['Completed Microsoft Xbox CLI & Live API research memo + executable spike (#220, +1,558 LOC).'] },
+  { date:'Dec 9', iso:'2026-12-09', theme:'Discord Phase 1 Blitz (5 PRs)',
+    notes:['Shipped ADR 0002 (#221), user_platform_accounts schema + Discord OAuth + serverless /gamr bot (#222), unified auth/profile UI + 1200×630 OG embeds (#223), agent deploy skill (#224), and ADR sync (#225).'] },
+  { date:'Dec 10', iso:'2026-12-10', theme:'Xbox ADR 0003 & Core Ingestion',
+    notes:['Locked Xbox ADR 0003 + cross-platform task plan (#230), built play-history + edition-merged playtime ingestion (#232), and synced Discord identity rule (#228).'] },
+  { date:'Dec 12', iso:'2026-12-12', theme:'Discord Hero Cards + Xbox Server + Remotion',
+    notes:['Shipped 7 merged PRs: Xbox fallback paging (#235), Xbox shared server + migration (#237), Vercel CI ignore fix (#238), Satori Visual Hero + Steam sparkline (#239), Swiss × Editorial redesign (#240), and /connect/discord intent resume (#241).', 'Built Remotion 4 trailer pipeline and rendered 3 beat-locked 120 BPM MP4s via a multi-agent audio swarm.'] },
+  { date:'Dec 13', iso:'2026-12-13', theme:'Cross-Platform List Reorder + Public Showcases',
+    notes:['Shipped drag-to-reorder across all 3 platforms: Web API (#244), Web DnD (#245), SwiftUI DropDelegate (iOS #81), and Jetpack Compose (Android #41).', 'Published public GitHub Pages showcases: gamr-trailer & gamr-indexation-handoff.'] },
+  { date:'Dec 14', iso:'2026-12-14', theme:'iOS Social Discovery, Home Funnel & Mocks',
+    notes:['Shipped 3 stacked iOS PRs: newest-first list sorting (#82), Curated Users Tab + inline Follow + 1,092-line interactive HTML mock (#83), and 1-card Home Check-In + Gamers Like You snapshot + 953-line HTML mock (#84).'] }
+];
+
+const CRAFT = [
+  {
+    title: '1. Research & Executable Spikes Before Code',
+    tag: 'Systems Thinking',
+    body: 'Before touching production schemas for Discord or Xbox, authored formal ADRs (0002, 0003) paired with runnable Node verification spikes. Eliminated guesswork around OAuth scopes, email availability, and pagination limits.'
+  },
+  {
+    title: '2. Interactive HTML Prototyping Before Native Code',
+    tag: 'Product Craft',
+    body: 'Built 100% self-contained offline HTML mocks (2,045 LOC across Users Tab Discovery and Home-to-Users Funnel) to validate real UX trade-offs—1-card vs 2-card check-in, swipe visibility, and tab deep-linking—before writing SwiftUI + XCTest suites.'
+  },
+  {
+    title: '3. Full-Stack Parity Across 4 Platforms',
+    tag: 'Ownership & Breadth',
+    body: 'Designed one owner-only REST contract (PUT /api/lists/[slug]/items/order with 409 conflict checks) and shipped matching gesture UX across Next.js Web, SwiftUI iOS, and Jetpack Compose Android in the same sprint.'
+  },
+  {
+    title: '4. Zero-Downtime Habits & CI Guardrails',
+    tag: 'Operational Rigor',
+    body: 'Caught and fixed a silent Vercel CI skip bug (#238), codified DB-migration-before-merge sequencing into a repeatable agent skill (#224), guarded every schema rollout with additive migrations + feature flags, and added rollback recovery on mobile.'
+  },
+  {
+    title: '5. Visual & Audio Polish',
+    tag: 'Taste & Execution',
+    body: 'Elevated /gamr Discord embeds into Swiss × Editorial cover-tinted PNGs with zero-fetch bundled fonts and live Steam sparklines, and directed a multi-agent audio swarm to produce a 120 BPM beat-locked Remotion trailer with 0 clipped samples.'
+  },
+  {
+    title: '6. Making Private Work Legible',
+    tag: 'Communication',
+    body: 'Because GAMR’s core repos are private, packaged the trailer, Discord card gallery, 13-task SEO indexation handoff, and this interactive shipping dossier into fast public pages so engineers and hiring managers can inspect real craft immediately.'
+  }
+];
+
+// THEME TOGGLE
+const themeBtn = document.getElementById('theme-toggle');
+function setTheme(mode) {
+  if (mode === 'light') {
+    document.documentElement.setAttribute('data-theme', 'light');
+    themeBtn.textContent = 'Dark mode';
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+    themeBtn.textContent = 'Light mode';
+  }
+  try { localStorage.setItem('gamr-dossier-theme', mode); } catch {}
+}
+try {
+  const saved = localStorage.getItem('gamr-dossier-theme');
+  if (saved === 'light') setTheme('light');
+} catch {}
+themeBtn.addEventListener('click', () => {
+  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+  setTheme(isLight ? 'dark' : 'light');
+});
+
+// TABS
+const tabBtns = document.querySelectorAll('.tab-btn');
+const tabPanels = document.querySelectorAll('.tab-panel');
+tabBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const target = btn.dataset.tab;
+    tabBtns.forEach(b => b.setAttribute('aria-selected', b === btn ? 'true' : 'false'));
+    tabPanels.forEach(p => p.classList.toggle('panel-hidden', p.id !== `tab-${target}`));
+    if (target === 'timeline') renderCadenceChart();
+  });
+});
+
+// TAB 1: WORKSTREAMS
+let activePillarId = PILLARS[0].id;
+function renderPillars() {
+  const nav = document.getElementById('pillar-nav');
+  nav.innerHTML = PILLARS.map(p => `
+    <button type="button" class="pillar-btn" data-pid="${p.id}" aria-current="${p.id === activePillarId ? 'true' : 'false'}">
+      <div class="pillar-meta">
+        <span class="dot" style="background:${p.color}"></span>
+        <span>${p.tag}</span>
+      </div>
+      <div class="pillar-title">${p.name}</div>
+      <div class="pillar-loc">${p.loc}</div>
+    </button>
+  `).join('');
+
+  nav.querySelectorAll('.pillar-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activePillarId = btn.dataset.pid;
+      renderPillars();
+    });
+  });
+
+  const p = PILLARS.find(x => x.id === activePillarId);
+  const related = PRS.filter(pr =>
+    (p.id === 'discord' && pr.stream === 'Discord') ||
+    (p.id === 'xbox' && pr.stream === 'Xbox') ||
+    (p.id === 'lists' && pr.stream === 'Lists') ||
+    (p.id === 'ios-social' && pr.stream === 'iOS Discovery')
+  );
+
+  document.getElementById('pillar-detail').innerHTML = `
+    <div class="detail-head">
+      <div>
+        <div class="pillar-meta">
+          <span class="dot" style="background:${p.color}"></span>
+          <span>${p.tag} · ${p.loc}</span>
+        </div>
+        <h2>${p.name}</h2>
+        <p>${p.tagline}</p>
+      </div>
+      ${p.shot ? `<a class="btn btn-primary" href="${p.shot.href}">Open Live Showcase ↗</a>` : ''}
+    </div>
+
+    ${p.shot ? `
+      <div class="shot-preview">
+        <a href="${p.shot.href}">
+          <img src="${p.shot.src}" alt="${p.shot.alt}" loading="lazy" style="${p.id === 'remotion' ? 'max-height:360px;width:100%;object-fit:cover;' : ''}">
+        </a>
+        <div class="shot-caption">
+          <span>${p.shot.caption}</span>
+          <a href="${p.shot.href}">Inspect full view ↗</a>
+        </div>
+      </div>
+    ` : ''}
+
+    <div>
+      <h3 class="section-label">What Was Built</h3>
+      <ul class="highlights">
+        ${p.highlights.map(h => `<li><span>${h}</span></li>`).join('')}
+      </ul>
+    </div>
+
+    <div>
+      <h3 class="section-label">Stack &amp; Patterns</h3>
+      <div class="chips">${p.stack.map(s => `<span class="chip">${s}</span>`).join('')}</div>
+    </div>
+
+    ${related.length ? `
+      <div>
+        <h3 class="section-label">Associated Pull Requests (${related.length})</h3>
+        <div class="mini-pr-list">
+          ${related.map(pr => `
+            <div class="mini-pr">
+              <div class="mini-pr-left">
+                <span class="pr-id">${pr.repo} #${pr.num}</span>
+                <span class="state-pill ${pr.state === 'MERGED' ? 'state-merged' : 'state-open'}">${pr.state}</span>
+                <span style="color:var(--dim)">${pr.title}</span>
+              </div>
+              <span class="pr-diff"><span class="diff-add">+${pr.add.toLocaleString()}</span><span class="diff-del">-${pr.del}</span></span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    ` : ''}
+  `;
+}
+renderPillars();
+
+// TAB 2: PR LEDGER
+const prSearch = document.getElementById('pr-search');
+const prRepo = document.getElementById('pr-repo');
+const prState = document.getElementById('pr-state');
+const prStream = document.getElementById('pr-stream');
+const prSort = document.getElementById('pr-sort');
+const expanded = new Set(['Gamr-Next-241', 'Gamr-Next-239', 'GAMR-iOS-84']);
+
+function renderPRs() {
+  const q = prSearch.value.trim().toLowerCase();
+  let list = PRS.filter(pr => {
+    if (prRepo.value !== 'ALL' && pr.repo !== prRepo.value) return false;
+    if (prState.value !== 'ALL' && pr.state !== prState.value) return false;
+    if (prStream.value !== 'ALL' && pr.stream !== prStream.value) return false;
+    if (q && !`${pr.repo} #${pr.num} ${pr.title} ${pr.summary} ${pr.stream} ${pr.date}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  list.sort((a, b) => {
+    if (prSort.value === 'date-desc') return b.date.localeCompare(a.date) || b.num - a.num;
+    if (prSort.value === 'date-asc') return a.date.localeCompare(b.date) || a.num - b.num;
+    return (b.add + b.del) - (a.add + a.del);
+  });
+
+  const add = list.reduce((s, x) => s + x.add, 0);
+  const del = list.reduce((s, x) => s + x.del, 0);
+  const files = list.reduce((s, x) => s + x.files, 0);
+  document.getElementById('pr-summary').textContent =
+    `Showing ${list.length} of ${PRS.length} PRs · +${add.toLocaleString()} / -${del.toLocaleString()} lines · ${files} files`;
+
+  const container = document.getElementById('pr-list');
+  if (!list.length) {
+    container.innerHTML = `<div class="pr-card" style="padding:28px;text-align:center;color:var(--dim);">No pull requests match your current filters.</div>`;
+    return;
+  }
+
+  container.innerHTML = list.map(pr => {
+    const key = `${pr.repo}-${pr.num}`;
+    const open = expanded.has(key);
+    return `
+      <div class="pr-card">
+        <button type="button" class="pr-toggle" data-key="${key}" aria-expanded="${open}">
+          <div>
+            <div class="pr-meta-row">
+              <span class="pr-id">${pr.repo} #${pr.num}</span>
+              <span class="state-pill ${pr.state === 'MERGED' ? 'state-merged' : 'state-open'}">${pr.state}</span>
+              <span class="stream-pill">${pr.stream}</span>
+              <span style="font-family:var(--mono);color:var(--muted)">${pr.date}</span>
+            </div>
+            <div class="pr-title">${pr.title}</div>
+          </div>
+          <div class="pr-diff">
+            <span class="diff-add">+${pr.add.toLocaleString()}</span>
+            <span class="diff-del">-${pr.del.toLocaleString()}</span>
+            <span class="diff-files">${pr.files}f</span>
+            <span style="color:var(--muted)">${open ? '▲' : '▼'}</span>
+          </div>
+        </button>
+        ${open ? `
+          <div class="pr-body">
+            <p>${pr.summary}</p>
+            <span class="private-tag">Private repo · ${pr.repo} #${pr.num}</span>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }).join('');
+
+  container.querySelectorAll('.pr-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const k = btn.dataset.key;
+      if (expanded.has(k)) expanded.delete(k); else expanded.add(k);
+      renderPRs();
+    });
+  });
+}
+[prSearch, prRepo, prState, prStream, prSort].forEach(el => {
+  el.addEventListener('input', renderPRs);
+  el.addEventListener('change', renderPRs);
+});
+renderPRs();
+
+// TAB 3: CADENCE CHART
+let cadenceMetric = 'loc';
+let selectedDay = null;
+document.querySelectorAll('.seg-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    cadenceMetric = btn.dataset.metric;
+    document.querySelectorAll('.seg-btn').forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+    renderCadenceChart();
+  });
+});
+
+function renderCadenceChart() {
+  const data = DAILY.map(d => {
+    const dayPRs = PRS.filter(p => p.date === d.iso);
+    const val = repo => {
+      const arr = dayPRs.filter(p => p.repo === repo);
+      return cadenceMetric === 'loc' ? arr.reduce((s, x) => s + x.add, 0) : arr.length;
+    };
+    const nextV = val('Gamr-Next'), iosV = val('GAMR-iOS'), andV = val('GAMR-Android');
+    return { ...d, nextV, iosV, andV, total: nextV + iosV + andV };
+  });
+
+  const maxVal = Math.max(...data.map(d => d.total), 1);
+  const W = 760, H = 230, padL = 56, padR = 20, padT = 24, padB = 38;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const barW = 64;
+
+  let grid = '';
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + plotH - (plotH * i / 4);
+    const v = Math.round(maxVal * i / 4);
+    const lbl = cadenceMetric === 'loc' && v >= 1000 ? `${(v / 1000).toFixed(1)}k` : `${v}`;
+    grid += `
+      <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="var(--rule-soft)" stroke-dasharray="3 3" />
+      <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="12" fill="var(--muted)" font-family="var(--mono)">${lbl}</text>
+    `;
+  }
+
+  const bars = data.map((d, i) => {
+    const cx = padL + (i + 0.5) * (plotW / data.length);
+    const x = cx - barW / 2;
+    const hN = (d.nextV / maxVal) * plotH;
+    const hI = (d.iosV / maxVal) * plotH;
+    const hA = (d.andV / maxVal) * plotH;
+    const yN = padT + plotH - hN;
+    const yI = yN - hI;
+    const yA = yI - hA;
+    const sel = selectedDay === d.iso;
+    const topLabel = cadenceMetric === 'loc' ? `+${(d.total / 1000).toFixed(1)}k` : `${d.total} PR${d.total === 1 ? '' : 's'}`;
+    return `
+      <g class="day-bar" data-iso="${d.iso}" style="cursor:pointer">
+        ${sel ? `<rect x="${x - 6}" y="${padT}" width="${barW + 12}" height="${plotH}" rx="8" fill="var(--cyan)" opacity="0.14" />` : ''}
+        ${hN > 0 ? `<rect x="${x}" y="${yN}" width="${barW}" height="${hN}" rx="3" fill="var(--cyan)" />` : ''}
+        ${hI > 0 ? `<rect x="${x}" y="${yI}" width="${barW}" height="${hI}" rx="3" fill="var(--violet)" />` : ''}
+        ${hA > 0 ? `<rect x="${x}" y="${yA}" width="${barW}" height="${hA}" rx="3" fill="var(--emerald)" />` : ''}
+        <text x="${cx}" y="${yA - 7}" text-anchor="middle" font-size="12" font-weight="600" fill="var(--text)" font-family="var(--mono)">${topLabel}</text>
+        <text x="${cx}" y="${H - 12}" text-anchor="middle" font-size="12" fill="${sel ? 'var(--cyan)' : 'var(--dim)'}" font-weight="${sel ? '700' : '500'}">${d.date}</text>
+      </g>
+    `;
+  }).join('');
+
+  document.getElementById('cadence-chart').innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:540px;height:auto;display:block" role="img" aria-label="Daily shipping velocity chart">
+      ${grid}${bars}
+    </svg>
+  `;
+
+  document.querySelectorAll('.day-bar').forEach(g => {
+    g.addEventListener('click', () => {
+      selectedDay = selectedDay === g.dataset.iso ? null : g.dataset.iso;
+      renderCadenceChart();
+    });
+  });
+
+  const shown = selectedDay ? DAILY.filter(d => d.iso === selectedDay) : DAILY;
+  document.getElementById('timeline-days').innerHTML = shown.map(d => {
+    const dayPRs = PRS.filter(p => p.date === d.iso);
+    const add = dayPRs.reduce((s, x) => s + x.add, 0);
+    return `
+      <div class="day-card">
+        <div class="day-card-head">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="badge badge-accent">${d.date}</span>
+            <strong style="font-size:0.94rem">${d.theme}</strong>
+          </div>
+          <span style="font-family:var(--mono);font-size:0.77rem;color:var(--muted)">${dayPRs.length} PRs · +${add.toLocaleString()}</span>
+        </div>
+        <ul>${d.notes.map(n => `<li>${n}</li>`).join('')}</ul>
+      </div>
+    `;
+  }).join('');
+}
+renderCadenceChart();
+
+// TAB 4: CRAFT
+document.getElementById('craft-grid').innerHTML = CRAFT.map(c => `
+  <div class="craft-card">
+    <div class="craft-head">
+      <h3>${c.title}</h3>
+      <span class="badge">${c.tag}</span>
+    </div>
+    <p>${c.body}</p>
+  </div>
+`).join('');
+</script>
+</body>
+</html>
